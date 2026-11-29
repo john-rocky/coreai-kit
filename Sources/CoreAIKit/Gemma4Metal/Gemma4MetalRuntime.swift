@@ -3,7 +3,7 @@
 // (int2/int4/int8 + PLE tables, 2.18 GB), compiles the hand-written kernels at load
 // (mathMode .safe — the losslessness proof depends on it), and decodes greedily with
 // on-GPU argmax. iPhone 17 Pro fresh decode ~55 tok/s = LiteRT-LM parity, token-exact
-// vs the fp16 oracle (S1 gate). Weights: Google's Gemma-4-E2B QAT release, repacked —
+// vs the fp16 oracle. Weights: Google's Gemma-4-E2B QAT release, repacked —
 // see the zoo's conversion/gemma4_raw_metal/ and knowledge/gemma4-raw-metal-port.md.
 //
 // ChatSession dispatches to this runtime by catalog id (`gemma-4-e2b-metal`) — the same
