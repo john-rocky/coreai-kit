@@ -7,6 +7,24 @@ policy.
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-19
+
+A patch, for packages that also use swift-huggingface 1.x. The models, the catalog and the public
+API are those of 0.8.0.
+
+### Changed
+
+- **swift-huggingface 1.x is allowed.** The requirement is `"0.11.0"..<"2.0.0"` (was
+  `from: "0.11.0"`, which stops before 1.0.0), so one package can depend on CoreAIKit and on
+  swift-huggingface 1.x. Built and tested against 1.0.2 (with and without the `Xet` trait) and
+  0.11.0 to 0.13.0. With 1.x, swift-transformers resolves to 1.3.5 or later. (#84, @mattt)
+- **CoreAIKit transfers model files over HTTP itself.** With swift-huggingface 1.0.1 and later,
+  `downloadFile` resumes an interrupted file only through its cache, which CoreAIKit does not use, so
+  each retry would start again from the first byte. Retries within one download now ask for the
+  remaining bytes on every allowed version, when the server supports it. With the `Xet` trait on,
+  swift-huggingface still makes the first attempt at each file; if that attempt is interrupted with
+  1.0.1 or later, the first retry starts from the beginning. (#84)
+
 ## [0.8.0] — 2026-11-14
 
 Thirteen catalog models join (67 → 80): six decision models on five new kinds, zero-shot text

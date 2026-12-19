@@ -69,7 +69,7 @@ let package = Package(
         .package(url: "https://github.com/huggingface/swift-transformers", from: "1.1.0"),
         .package(
             url: "https://github.com/huggingface/swift-huggingface.git",
-            from: "0.11.0",
+            "0.11.0"..<"2.0.0",
             traits: [
                 .defaults,
                 .trait(name: "Xet", condition: .when(traits: ["Xet"])),
@@ -80,7 +80,8 @@ let package = Package(
         // Shared base: model identity + Hugging Face download/cache. No inference runtime.
         .target(
             name: "CoreAIKitCore",
-            dependencies: [.product(name: "HuggingFace", package: "swift-huggingface")]
+            dependencies: [.product(name: "HuggingFace", package: "swift-huggingface")],
+            swiftSettings: [.define("COREAIKIT_XET", .when(traits: ["Xet"]))]
         ),
         // d1-3B's readout products in float64 through the BLAS calls NumPy makes for `E @ h` (Accelerate's new
         // interface, 64-bit integers), so the kit's logits equal the Python reference's bit for bit. A C target so the

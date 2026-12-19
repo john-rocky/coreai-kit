@@ -220,9 +220,14 @@ final class HubEndpointTests: XCTestCase {
             return range.flatMap { Int($0.dropFirst("range: bytes=".count).dropLast()) } ?? 0
         }
         XCTAssertEqual(offsets.first, 0)
+        #if COREAIKIT_XET
+        // The first attempt belongs to the Hub client, which may leave nothing to resume.
+        XCTAssertGreaterThan(offsets[2], offsets[1])
+        #else
         XCTAssertTrue(offsets.dropFirst().allSatisfy { $0 > 0 }, "Retries must request remaining bytes")
         XCTAssertTrue(zip(offsets, offsets.dropFirst()).allSatisfy { $0 < $1 },
                       "Each retry must use resume data from the latest interruption")
+        #endif
         XCTAssertEqual(progress.values.last?.completedBytes, Int64(body.count))
         XCTAssertTrue(zip(progress.values, progress.values.dropFirst()).allSatisfy {
             $0.completedBytes <= $1.completedBytes
@@ -277,7 +282,10 @@ final class HubEndpointTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertEqual(server.receivedTargets.count, 2)
+        #if !COREAIKIT_XET
+        // With Xet the first attempt belongs to the Hub client, which may leave nothing to resume.
         XCTAssertTrue(server.receivedRequests.last?.lowercased().contains("\r\nrange: bytes=") == true)
+        #endif
         let cancelledAt = ContinuousClock.now
         task.cancel()
         do {
@@ -289,6 +297,45 @@ final class HubEndpointTests: XCTestCase {
         XCTAssertLessThan(cancelledAt.duration(to: .now), .seconds(1))
         XCTAssertEqual(server.receivedTargets.count, 2)
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+    }
+
+    func testFileTransferKeepsTheTokenFromAnotherHost() async throws {
+        let cdn = try HubFixtureServer(responses: ["/hf/blob": Data("weights".utf8)])
+        defer { cdn.stop() }
+        let cdnURL = try await cdn.start()
+        let hub = try HubFixtureServer(responseSequences: [
+            "/hf/file": [.init(status: 302, headers: ["Location": cdnURL.absoluteString + "/blob"])],
+        ])
+        defer { hub.stop() }
+        let hubURL = try await hub.start()
+        let destination = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: destination) }
+        var request = URLRequest(url: hubURL.appendingPathComponent("file"))
+        request.setValue("Bearer fixture-token", forHTTPHeaderField: "Authorization")
+        try await ResumableDownload.run(
+            request, resumeData: nil, configuration: .ephemeral, to: destination,
+            progress: Progress(totalUnitCount: 7))
+        XCTAssertEqual(try Data(contentsOf: destination), Data("weights".utf8))
+        XCTAssertTrue(hub.receivedRequests.allSatisfy { $0.contains("Bearer fixture-token") })
+        XCTAssertEqual(cdn.receivedRequests.count, 1)
+        XCTAssertFalse(cdn.receivedRequests.contains { $0.lowercased().contains("authorization:") })
+    }
+
+    func testFileTransferCancelledBeforeItStartsReturns() async throws {
+        let request = URLRequest(url: try XCTUnwrap(URL(string: "http://127.0.0.1:9/file")))
+        let destination = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            try await ResumableDownload.run(
+                request, resumeData: nil, configuration: .ephemeral, to: destination,
+                progress: Progress(totalUnitCount: 1))
+        }
+        do {
+            try await task.value
+            XCTFail("Expected the cancelled transfer to fail")
+        } catch let error as URLError {
+            XCTAssertEqual(error.code, .cancelled)
+        }
     }
 
     func testConcurrentCallersShareDownloadAndFirstProgressCallback() async throws {
@@ -360,7 +407,7 @@ final class HubEndpointTests: XCTestCase {
             do {
                 _ = try await CoreAIKitCore.HubClient(baseURL: baseURL).listFiles(repo: "org/model", revision: revision, path: "macos")
                 XCTFail("Expected the invalid pagination link to fail")
-            } catch HTTPClientError.requestError {
+            } catch let error as HTTPClientError where error.code == .requestError {
                 // The Hub client rejects unsafe or repeated pagination links.
             }
             XCTAssertEqual(server.receivedTargets, [listing])
@@ -512,8 +559,28 @@ final class HubEndpointTests: XCTestCase {
         do {
             _ = try await CoreAIKitCore.HubClient(baseURL: baseURL).listFiles(repo: "org/model", revision: revision, path: "")
             XCTFail("Expected the decoding error to propagate")
-        } catch HTTPClientError.decodingError {}
+        } catch let error as HTTPClientError where error.code == .decodingError {}
         XCTAssertEqual(server.receivedTargets, [listingPath])
+    }
+
+    /// The fields must read the same on swift-huggingface 0.x and 1.x, whatever text the server sent.
+    func testHTTPClientErrorFields() throws {
+        let url = try XCTUnwrap(URL(string: "https://huggingface.co/api"))
+        let response = try XCTUnwrap(
+            HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil))
+        let detail = "Decoding error (Status 1): text from a server"
+        let failed = HTTPClientError.responseError(response: response, detail: detail)
+        XCTAssertTrue(failed.code == .responseError)
+        XCTAssertEqual(failed.statusCode, 503)
+        let undecodable = HTTPClientError.decodingError(response: response, detail: detail)
+        XCTAssertTrue(undecodable.code == .decodingError)
+        XCTAssertEqual(undecodable.statusCode, 503)
+        let request = HTTPClientError.requestError(detail)
+        XCTAssertTrue(request.code == .requestError)
+        XCTAssertNil(request.statusCode)
+        let unexpected = HTTPClientError.unexpectedError(detail)
+        XCTAssertTrue(unexpected.code == .unexpectedError)
+        XCTAssertNil(unexpected.statusCode)
     }
 }
 

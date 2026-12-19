@@ -1,7 +1,7 @@
 # Model downloads and storage
 
 ModelStore uses [swift-huggingface](https://github.com/huggingface/swift-huggingface)
-for Hub requests and file downloads.
+for Hub requests, and transfers files over HTTP itself, so a retry can resume an interrupted file.
 Files download over HTTP by default.
 The `Xet` package trait is off by default;
 enable it to download large files over Xet, with HTTP fallback:

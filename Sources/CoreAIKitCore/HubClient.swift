@@ -9,6 +9,9 @@ struct HubClient: Sendable {
     // cached sibling revision. File transfers wait for connectivity instead.
     private let listingClient: HuggingFace.HubClient
     private let client: HuggingFace.HubClient
+    // The same session settings and credentials as `client`, for the resumable HTTP transfer.
+    private let transferSessionConfiguration: URLSessionConfiguration
+    private let transferToken: TokenProvider
 
     static var listingConfiguration: URLSessionConfiguration { .default }
 
@@ -39,6 +42,8 @@ struct HubClient: Sendable {
         }
         self.listingClient = makeClient(Self.listingConfiguration)
         self.client = makeClient(Self.transferConfiguration)
+        self.transferSessionConfiguration = session?.configuration ?? Self.transferConfiguration
+        self.transferToken = canonical ? tokenProvider : .none
     }
 
     struct PlannedFile: Sendable {
@@ -125,12 +130,12 @@ struct HubClient: Sendable {
                 }
                 try Task.checkCancellation()
                 return result
-            } catch HTTPClientError.responseError(let response, _) {
-                let status = response.statusCode
+            } catch let error as HTTPClientError where error.code == .responseError {
+                guard let status = error.statusCode else { throw error }
                 if status == 404 {
                     throw CoreAIKitError.variantNotFound(repo: repo, path: path, revision: revision)
                 }
-                guard attempt < 4, status == 429 || (500..<600).contains(status) else {
+                guard attempt < 4, Self.isTransient(status) else {
                     throw CoreAIKitError.httpError(statusCode: status, file: "\(repo)@\(revision)/\(path)")
                 }
             }
@@ -155,6 +160,10 @@ struct HubClient: Sendable {
         try await downloadFile(file, from: id, revision: revision, to: destination, progress: progress)
     }
 
+    private static func isTransient(_ status: Int) -> Bool {
+        status == 429 || (500..<600).contains(status)
+    }
+
     private func downloadFile(
         _ file: PlannedFile, from id: Repo.ID, revision: String, to destination: URL, progress: Progress
     ) async throws {
@@ -163,19 +172,37 @@ struct HubClient: Sendable {
             try Task.checkCancellation()
             if attempt > 0 { try await Task.sleep(for: .milliseconds(1500)) }
             do {
-                if let resumeData {
-                    _ = try await client.resumeDownloadFile(
-                        resumeData: resumeData, to: destination, progress: progress)
-                } else {
+                #if COREAIKIT_XET
+                // The Hub client picks Xet for large files and falls back to HTTP by itself.
+                // After a failure the HTTP transfer below takes over.
+                if attempt == 0 {
                     _ = try await client.downloadFile(
                         at: file.repoPath, from: id, to: destination, revision: revision,
                         progress: progress)
+                    return
                 }
+                #endif
+                var request = URLRequest(
+                    url: try downloadURL(repo: id.rawValue, revision: revision, path: file.repoPath))
+                request.setValue("application/json", forHTTPHeaderField: "Accept")
+                // Resume offsets count bytes of the stored file, so no transfer compression.
+                request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+                if let token = try await transferToken.getToken() {
+                    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                }
+                try await ResumableDownload.run(
+                    request, resumeData: resumeData, configuration: transferSessionConfiguration,
+                    to: destination, progress: progress)
                 return
-            } catch HTTPClientError.responseError(let response, _) {
+            } catch let error as ResumableDownload.StatusError {
                 resumeData = nil
-                guard attempt < 5, response.statusCode == 429 || (500..<600).contains(response.statusCode) else {
-                    throw CoreAIKitError.httpError(statusCode: response.statusCode, file: file.repoPath)
+                guard attempt < 5, Self.isTransient(error.statusCode) else {
+                    throw CoreAIKitError.httpError(statusCode: error.statusCode, file: file.repoPath)
+                }
+            } catch let error as HTTPClientError where error.code == .responseError {
+                guard let status = error.statusCode else { throw error }
+                guard attempt < 5, Self.isTransient(status) else {
+                    throw CoreAIKitError.httpError(statusCode: status, file: file.repoPath)
                 }
             } catch let error as URLError {
                 try Task.checkCancellation()

@@ -17,8 +17,8 @@ let audio = try await speaker.synthesize("Hello from Core AI.")
 
 ## Build & run
 
-Start with the [0.8.0 installation and tested environment](../../README.md#quickstart).
-Use the **0.8.0** checkout: the CLI and Xcode app depend on the public exact **0.8.0**
+Start with the [0.8.1 installation and tested environment](../../README.md#quickstart).
+Use the **0.8.1** checkout: the CLI and Xcode app depend on the public exact **0.8.1**
 package. The release demo uses VoxCPM 0.5B and a fixed voice on Mac.
 
 ```bash
