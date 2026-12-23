@@ -16,7 +16,7 @@ xcodegen generate
 open DocSearch.xcodeproj   # select your iPhone, Run
 ```
 
-(Bundle id `com.coreaikit.docsearch`, team `MFN25KNUGJ` — adjust the team to yours.)
+(Bundle id `com.coreaikit.docsearch`; pick your own team in Signing & Capabilities.)
 
 ## CLI (macOS, no Xcode)
 
