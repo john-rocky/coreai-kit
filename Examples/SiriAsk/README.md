@@ -6,7 +6,7 @@ retrieval, no tools — just ask-anything Q&A. It works in airplane mode and not
 
 The point vs "just use Apple Intelligence": **you choose the model.** Siri does the routing and the
 talking; the *answering* is a Core AI zoo bundle behind FoundationModels' `LanguageModelSession`,
-via the kit's `KitGemmaModel` (GEMMA-KIT). The app's display name is **Gemma**, so the Siri phrase
+via the kit's `KitGemmaModel`. The app's display name is **Gemma**, so the Siri phrase
 `Ask \(.applicationName)` speaks as **"Ask Gemma"**.
 
 > This is the ask-anything rework of the earlier notes-RAG SiriAsk. Dropping retrieval also drops
@@ -20,7 +20,7 @@ via the kit's `KitGemmaModel` (GEMMA-KIT). The app's display name is **Gemma**, 
   runs *your* model — Siri's own model never hosts a 3rd-party LM (that's why this works at all).
 - **Gemma 4's PLE behind FoundationModels.** Gemma 4 small models carry a giant per-layer-embedding
   table; the published `…_tbl` bundle exposes it as two **static graph inputs** the runtime binds
-  once. GEMMA-KIT's `KitGemmaModel` / `GemmaRuntime` wires that behind the `LanguageModel` protocol.
+  once. The kit's `KitGemmaModel` / `GemmaRuntime` wires that behind the `LanguageModel` protocol.
 - **On-device, the hard parts handled:** the AOT-compiled iPhone bundle, the increased-memory
   entitlement, and warm residency so Siri's tight intent budget reuses an already-loaded model.
 
@@ -40,7 +40,7 @@ Three things make on-device Gemma 4 non-trivial, all handled here:
    warms `ModelHost.shared` on launch and reuses it from the intent in the same process. The first
    answer after launch is slow (documented, not hidden).
 
-The raw inference is device-proven: `ondevice/_gemma4_qat_RESULTS.md` measured this exact AOT bundle
+The raw inference is device-proven: this exact AOT bundle was measured
 on an iPhone 17 Pro at decode ~30 tok/s, oracle 8/8 (token-identical to the Mac), ~4.45 GB peak.
 
 ## Design: tool-less, no retrieval
@@ -72,7 +72,7 @@ SiriAsk/
       Intents.swift          #     AskGemmaIntent (free-text, read-only)
       AppShortcuts.swift     #     "Ask Gemma" phrases
       ContentView.swift      #     coach home: in-app Ask box + Siri phrase card
-      PhraseCard.swift       #     AskBox (the in-app G1 surface) + SiriPhraseCard
+      PhraseCard.swift       #     AskBox (the in-app surface) + SiriPhraseCard
       DemoModels.swift       #     ModelStatus (warm-on-launch) + AskRun
       DemoShell.swift        #     shared demo shell (identity header, on-device/offline badge)
 ```
@@ -84,7 +84,7 @@ Headless core on a Mac (no device):
 ```bash
 cd Examples/SiriAsk
 swift test                                    # model-source invariant (iOS AOT / macOS plain), no GPU
-# Optional model sanity (loads Gemma 4 on the GPU — hold the repo _GPU_LOCK):
+# Optional model sanity (loads Gemma 4 on the GPU):
 swift run -c release SiriAskGate              # downloads the macOS Gemma 4 E2B bundle, asks 3 questions
 swift run -c release SiriAskGate --decoder <dir> --tables <dir>   # or point at local bundle dirs
 ```
@@ -113,4 +113,4 @@ open SiriAsk.xcodeproj      # run on iPhone 17 Pro; first launch downloads ~4.4 
   (`ModelHost.shared`, prewarmed on launch). First call after a cold launch is slow — documented.
 - Built + verified on macOS 27 beta (`swift build`/`swift test`, macOS app `BUILD SUCCEEDED` with
   the `AskGemmaIntent` + "Ask Gemma" shortcut metadata, iOS-device slice compiles). The on-device
-  load + answer (and the Siri voice flow) are verified on iPhone 17 Pro hardware (USER).
+  load + answer (and the Siri voice flow) are verified on iPhone 17 Pro hardware.

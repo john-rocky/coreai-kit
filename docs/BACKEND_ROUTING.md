@@ -5,7 +5,7 @@ page is plain prose and `VNRecognizeTextRequest` — free, already installed, on
 would have answered it. The op layer ignores what Apple already ships and always takes the
 heaviest path.
 
-Changing that is the single largest lever on adoption, because it moves the entry cost of most
+Changing that moves the entry cost of most
 ops from gigabytes to **zero**, and the entry cost is what decides whether an engineer adds
 something on a Tuesday afternoon or takes it to a meeting.
 
@@ -83,8 +83,7 @@ The plumbing is a switch. **What does not exist is the basis for the decision** 
 where the free backend stops being good enough.
 
 That question has never been answered publicly for any of these pairs. It is the same kind of
-work as the model measurements already done here, and it is the reason this is defensible: the
-switch is easy to copy, the table behind it is not.
+work as the model measurements already done here.
 
 First measurement, because it decides the most contested row:
 
@@ -106,17 +105,3 @@ routing**, because it produces a quality difference nobody asked for and nobody 
   honestly. The second is correct and less convenient; take it.
 - **This widens the test surface.** Every routed op now has at least two paths and a decision
   between them.
-- **It cuts against the catalog.** If Apple's free backend covers most calls, most users never
-  download a model, and download counts fall. That is the correct outcome for adopters and worth
-  naming so it does not read as a regression later.
-
-## Order
-
-1. Result types carry `.backend`, and `OpOptions` gains `.systemOnly` and model forcing. No
-   routing yet — just the surface that makes routing describable.
-2. Measure one pair (Vision vs GLM-OCR). Publish it; it is a knowledge-base note either way.
-3. Route the ops whose free backend is unambiguously adequate for the common case:
-   `translate`, `speak`, `summarize`.
-4. Route the measured ones as the measurements land.
-5. Leave `detect`, `caption`, `estimateDepth` and the rest catalog-only — Apple has no answer,
-   so there is nothing to route to.

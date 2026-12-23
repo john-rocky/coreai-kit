@@ -81,12 +81,10 @@ holds, the variant table, and a load snippet (CoreAIKit's today:
 
 A mirror carries one line at the top of the body, "Mirror of `<source>` — the canonical repo. Updates land
 there first.", and keeps the source's folders and manifest. My 28 mirrors in the org carry that line today.
-Their front matter predates this template; I will bring them up to it, unless the originals move into the
-org first. Existing repositories keep their folder names and paths, so every catalog pin and every `path:`
-in an app keeps working; the manifest and the card table are additions.
+Their front matter predates this template. Existing repositories keep their folder names and paths, so every
+catalog pin and every `path:` in an app keeps working; the manifest and the card table are additions.
 
-Versions live on one branch, `main`, with a Hub tag per export (`v2`, `v3`). During the beta a suggestion I
-received on X was branches plus card metadata, rather than one repository per version. This page keeps one
+Versions live on one branch, `main`, with a Hub tag per export (`v2`, `v3`). An alternative is branches plus card metadata, rather than one repository per version. This page keeps one
 repository per model and versions as git refs, with two changes. A tag rather than a branch: the Hub's tree
 and resolve endpoints accept a tag as the revision, so an app pins a tag or a commit in `ModelID(revision:)`
 with no change in the library. A branch would not survive the library's cache: CoreAIKit keys a downloaded

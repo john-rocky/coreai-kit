@@ -170,7 +170,7 @@ gh issue list --json title -q '.[].title' | swift run -c release decide-cli filt
 swift run -c release decide-cli parity --model decider-0.8b \
     --fixture fixtures-decider-0.8b.json --states states.json
 swift run -c release decide-cli parity --model openthai-systemone \
-    --fixture fixtures-openthai-systemone.json      # JSON states render themselves; --bundle <dir> reads an unpublished port
+    --fixture fixtures-openthai-systemone.json      # JSON states render themselves; --bundle <dir> loads a local bundle directory
 
 # questions about an image: decider-2b-vision (3.3 GB on first use), every question read in one pass
 swift run -c release decide-cli ask --image frame.png --grid 256 \
@@ -237,7 +237,7 @@ move left / move right, the same model stayed in its lane into a rock four times
 states; asked "which lane?" with each reachable lane described by what lies ahead in it, it
 never picks a rock lane when a clear one is offered (12/12) and keeps its lane while it is
 clear. What it cannot do is compare two bad lanes — offered "rock 1 ahead" against "rock 2
-ahead" it took the nearer rock and crashed at row 30 of an earlier take — so the road never
+ahead" it took the nearer rock and crashed at row 30 of an earlier run — so the road never
 puts rocks in different lanes on consecutive rows: at most one reachable lane is ever blocked
 within the two rows the descriptions cover, and a clear option always exists.
 
@@ -579,8 +579,7 @@ so no person is asked. The zoo's CLI, reading the same rooms from its AOT asset,
 answers at both grids (max |Δp| 0.0005). On the 30 rooms the questions were first measured on, the
 app matches the CLI's earlier run 150/150 at both grids (max |Δp| 0.0018). Loading takes 1.7–1.9 s
 and the warm-up decision on a blank image 1.1–1.4 s, both before READY; the first launch after a
-build took 21 s for the two. The GPU read 0–6 % before each run and the machine's GPU lock was held
-through it, but other sessions share this Mac.
+build took 21 s for the two. The GPU read 0–6 % before each run, but this Mac was not idle.
 
 **Room check on an iPhone 18 Pro** (iOS 27.0 (24A437), the same Release app hands-off with the model
 sideloaded into its store, on USB power, 2026-09-29). One press checks the six rooms in 20.2 s at
@@ -592,8 +591,7 @@ the verdicts: two READY, three RECLEAN, one CHECK with its lamp at 0.77. At `g25
 Mac's `g256` run (max |Δp| 0.0004). The thermal state read nominal before and after every run.
 Loading takes 7.5–8.4 s and the warm-up decision 3.5–4.7 s, both before READY. The first launch
 after install took 10.1 s and 5.2 s, but it read graphs that an earlier app with the same bundle id
-had compiled on the phone, so no cold specialization was measured. The app was signed as
-`com.daisukemajima.decidervisiongate`, the one team profile on the Mac that listed this phone.
+had compiled on the phone, so no cold specialization was measured.
 
 **What the shape does to a small model's answer.** Every question above was tried in
 several shapes before it went in (the CLI's `filter` is how). With MiniCPM5 2B, a yes/no on
@@ -660,7 +658,7 @@ bit-identical probabilities, in about half the time.
 
 Apple's on-device foundation model on the same 231 items, through `decide-cli serve --backend fm`
 at this branch (`FoundationModelDecisions`), the same harness and driver, one question per request,
-on the same Mac later the same day (other lanes' builds on the CPU, no other model server):
+on the same Mac later the same day (no other model server):
 
 | model | easy 48 | standard 72 | hard 111 | ECE hard | p50 | p95 | hard max | bundle on disk | note |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|

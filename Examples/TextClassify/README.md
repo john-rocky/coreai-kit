@@ -84,7 +84,7 @@ press. The times are the app's own.
 | The same 100 pasted, By category | iPhone 18 Pro | 100 | 3.90 s | 38.4 ms | 38.7 ms | 0.52 s |
 | My 10 messages, my 5 categories | iPhone 18 Pro | 10 | 0.44 s | 39.5 ms | 41.8 ms | 0.53 s |
 
-The four Mac runs share one 60-second measurement window, opened after the GPU had sat at 5 % or less for 60 s.
+The four Mac runs ran within one 60-second span, started after the GPU had sat at 5 % or less for 60 s.
 macOS's photo analysis (`mediaanalysisd`) used two to three CPU cores during it. A pasted run's total includes
 0.29 s before the first message, while the sheet closes and the list is drawn; the time per message is the same.
 

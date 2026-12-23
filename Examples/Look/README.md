@@ -39,7 +39,7 @@ open Look.xcodeproj                  # choose your iPhone (iOS 27) and Run; the 
    started (the model is specialized for the phone once, after the download) and its first question
    showed the first token 3.5 s after Ask. From the next launch on, READY came 0.9–2.9 s after the
    start and the first token 1.0 s after Ask. Measured on 2026-10-15: the previous build gave READY
-   2.9 s and the first token 0.99 s; this build, on the recorded take (a new process, the first
+   2.9 s and the first token 0.99 s; this build, on the recorded run (a new process, the first
    question), gave READY 0.9 s after the start, the first token 1.01 s and 98.8 tok/s for the sign
    example's 42-token answer. On that phone the sign answer fits its box (202 of 234 pt) and the
    221-token how-to answer scrolls to follow its tail.
@@ -102,7 +102,7 @@ GPU · on-device
 - snapshots are not tokens: the stream delivers text snapshots, and the record keeps their count
   (`snapshots`, and `text_updates` for those that changed the text) beside `output_tokens`. For the
   sign example's answer they were 44 and 41 against 42 tokens (the previous build, 2026-10-15; the
-  recorded take of this build: 44 snapshots, 42 tokens); the line always uses the tokens.
+  recorded run of this build: 44 snapshots, 42 tokens); the line always uses the tokens.
 - GPU: the bundle the catalog row names lives under `gpu-pipelined/`.
 - offline: shown only while the device has no network path at all (`NWPathMonitor` reports none
   satisfied); with Wi-Fi or cellular on, the line says `on-device` only.
@@ -270,11 +270,11 @@ answered 21 frames, a frame took 1,455 ms (median; the frame was 31 ms old when 
 all 63 answers were no, and nothing fired. Both runs stayed at the thermal state nominal, and the memory
 footprint stayed between 335 and 383 MB. Measured on 2026-10-21.
 
-Take 6 ran the build of commit 1fb9943 (Look 1.0 (1): the box question, each edit at the box, a sound picked per
+The box-question run used the build of commit 1fb9943 (Look 1.0 (1): the box question, each edit at the box, a sound picked per
 rule): the [example video](#example-video) with three effect rules — *water rushing over rows of stones* → Ripple,
 *a road bridge crossing over the river* → Spotlight with the horn, *a church with a tall spire* → Zoom with the
-bells — and the box question (`-cells box`, the default), in a new process on the same phone, on 2026-10-24
-(`watch-run-1792777586.json`). It answered 15 frames and ended with the video after 35.6 s: the 26 s of the video
+bells — and the box question (`-cells box`, the default), in a new process on the same phone, on 2026-10-24.
+It answered 15 frames and ended with the video after 35.6 s: the 26 s of the video
 and its three holds, the video standing still during each. A frame took 1,500 ms (median; the first token came
 after 1,383 ms), with 131 tokens in and 11–14 back, and each box question took 1,278–1,340 ms more (median
 1,337 ms), with 24–29 tokens back. At the end the numbers lines read `first token 1.38 s · total 1.49 s` and
@@ -295,12 +295,12 @@ edit and, 15–30 ms later, its sound (`water`, `horn`, `bells`); it held the fr
 went on from the second where it had stopped. The thermal state stayed nominal and the memory footprint between
 344 and 414 MB.
 
-Take 5 ran the build before the box (Look 1.0 (1) built from commit 4346afa: the place asked in words, the
+An earlier run used the build before the box (Look 1.0 (1) built from commit 4346afa: the place asked in words, the
 edit at a cell, each edit with its own sound): the
 [example video](#example-video) with three effect rules — *water rushing over rows of stones* → Ripple,
 *a river flowing under a bridge* → Zoom, *a church with a tall spire* → Spotlight — and the place question
-in words (`-cells ask -cellwords 1`), in a new process on the same phone, on 2026-10-23
-(`watch-run-1792743006.json`). It answered 15 frames and ended with the video after 35.2 s: the 26 s of the
+in words (`-cells ask -cellwords 1`), in a new process on the same phone, on 2026-10-23.
+It answered 15 frames and ended with the video after 35.2 s: the 26 s of the
 video and its three holds, the video standing still during each. A frame took 1,498 ms (median; the first
 token came after 1,380 ms), with 130 tokens in and 11–14 back, and each place question took 1,213–1,224 ms
 more (median 1,213 ms). At the end the numbers lines read `first token 1.37 s · total 1.49 s` and
@@ -319,12 +319,12 @@ its edit and, 19–41 ms later, its sound; it held the frame for 3,006–3,029 m
 second where it had stopped. The thermal state stayed nominal and the memory footprint between 336 and
 410 MB.
 
-Take 4, below, ran the build before the hold (commit 6aa2700), which drew its effects — Ripple, Sweep and
-Rays, animations of its own — over the live picture instead of editing a held frame. That take played the
+The run below used the build before the hold (commit 6aa2700), which drew its effects — Ripple, Sweep and
+Rays, animations of its own — over the live picture instead of editing a held frame. That run played the
 [example video](#example-video) with three effect rules — *water rushing over rows of stones* → Ripple,
 *a river flowing under a bridge* → Sweep, *a church with a tall spire* → Rays — and the place question in
 words (`-cells ask -cellwords 1`), in a new process on the same phone,
-on 2026-10-22 (`watch-run-1792648309.json`; Look 1.0 (1) built from commit 6aa2700). It answered 15
+on 2026-10-22 (Look 1.0 (1) built from commit 6aa2700). It answered 15
 frames in 26.2 s and ended with the video; a frame took 1,495 ms (median; the first token came after
 1,382 ms), with 130 tokens in and 11–14 back, and each place question took 1,213–1,228 ms more (median
 1,223 ms). At the end the numbers lines read `first token 1.37 s · total 1.49 s` and
@@ -341,14 +341,14 @@ same model with the same prompt, given one frame a second on a Mac, first answer
 Each effect started 2.68–2.72 s after its frame was taken (the yes / no answer, then the place question),
 and its sound 16–19 ms after that; the video moved on meanwhile, so an effect marked where the thing had
 been when its frame was taken — what the hold now shows. The thermal state stayed nominal and the memory
-footprint between 349 and 414 MB. An earlier take of the same video with three plain reactions (the chime,
-a count and a spoken line, no place question; `watch-run-1792603139.json`) answered 20 frames at 1,345 ms a
+footprint between 349 and 414 MB. An earlier run of the same video with three plain reactions (the chime,
+a count and a spoken line, no place question) answered 20 frames at 1,345 ms a
 frame (median), and each reaction came 1.34–1.37 s after its frame was taken: the next frame is taken when
 the answer before it is in, so a thing that comes into view waits for that frame.
 
 The screen sits in the same band as the Ask screen. On an iPhone 18 Pro with three rules the picture is
 370 × 275 pt with `-take 1` (the run's record, `preview_pt`) and ≈ 229 pt tall with Add a rule under
-the rules (by the rows' heights); with more than three rules the list scrolls (a take shows the first
+the rules (by the rows' heights); with more than three rules the list scrolls (`-take 1` shows the first
 three).
 
 ## Autoplay and the record
@@ -395,7 +395,7 @@ start. When a screen recorder lets go of the phone, macOS offers the phone as a 
 Continuity Camera page over Look, which goes to the background (INACTIVE in the log). Pressing Disconnect
 on the phone lasts only until the next recorder lets go; turning Continuity Camera off on the phone stops
 it. Right after an install or a file push, the first attempt to open the phone's screen as a capture
-device may not find the phone; on this sample's takes, trying again 10 s later opened it each time.
+device may not find the phone; on this sample's recordings, trying again 10 s later opened it each time.
 
 ### The watch screen
 
@@ -535,7 +535,7 @@ Photos), open Watch, tap **Pick a video** and choose it, write three rules as st
 (Spotlight, Sound Horn), *a church with a tall spire* → Effect (Zoom, Sound Bells) — and Start. The video
 plays once from its start, muted, pauses for 3 s at each effect, and the run ends with it; each edit plays
 at the box the model gives for its rule's words, and the effects' sounds come from
-`tools/fetch_examples.sh`. A script starts the same run with launch arguments (a recorded take adds
+`tools/fetch_examples.sh`. A script starts the same run with launch arguments (a recorded run adds
 `-trigger` and `-frames 1`):
 
 ```sh
@@ -548,10 +548,10 @@ xcrun devicectl device process launch --device <udid> com.coreaikit.look -- \
   -symbols "water.waves|road.lanes|building.columns"
 ```
 
-Take 5's run asked for a cell in words instead (`-cells ask -cellwords 1`), with *a river flowing under a
+The 2026-10-23 run asked for a cell in words instead (`-cells ask -cellwords 1`), with *a river flowing under a
 bridge* → Zoom and *a church with a tall spire* → Spotlight, each edit with its own sound.
 
-The earlier take of the same video had three plain reactions — *a river* → Sound (Chime), *a bridge* →
+The earlier run of the same video had three plain reactions — *a river* → Sound (Chime), *a bridge* →
 Count, *a church* → Say "There is a church":
 
 ```sh

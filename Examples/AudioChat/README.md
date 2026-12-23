@@ -36,10 +36,8 @@ xcodegen generate
 open AudioChat.xcodeproj   # build & run the AudioChat scheme (Release)
 ```
 
-The view model points at local bundles under
-`coreai/ondevice/artifacts/` (the conversion repo's output) — edit `AudioChatModel` if yours live
-elsewhere. **Load model** → **Choose audio…** (or **Demo: white noise**) → **Ask**.
+The view model points at local bundle paths. Edit `AudioChatModel` to point
+at yours. **Load model** → **Choose audio…** (or **Demo: white noise**) → **Ask**.
 
-Audio understanding is **Mac-only** for now (the 3.9 GB decoder is GPU-pipelined; iPhone is a
-follow-up once the decoder gets its ANE static-shape rework). Any audio file is decoded to
-16 kHz mono and trimmed to ≈30 s.
+Audio understanding is **Mac-only** (the 3.9 GB decoder is GPU-pipelined).
+Any audio file is decoded to 16 kHz mono and trimmed to ≈30 s.

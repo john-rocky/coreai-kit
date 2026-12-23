@@ -392,10 +392,9 @@ line changes. Built and gated on macOS 27.0 (26A428) and Xcode 27 (27A266a).
   (GLiNER2.5-Decide on iOS 1,958 → 1,756 MB). A kit built before this release reads those four
   with its old rule too. `vibevoice-realtime-0.5b` and `voxcpm-0.5b` stay on their previous
   revisions: the old loaders open `ios/<name>.h18p.aimodelc` by name, and the live `catalog.json`
-  reaches every shipped kit, so moving those two pins would stop them on the iPhone 17 Pro. They
-  move in a later catalog update (the two Hub repos already carry the JIT layout, `b4480f87` and
-  `38fc0aea`); from then an app built with 0.7.3 or earlier no longer loads these two on the iPhone
-  17 Pro, while 0.8.0's loaders take the JIT graphs on any iPhone. `voxcpm2-2b` also stays on its
+  reaches every shipped kit, so moving those two pins would stop them on the iPhone 17 Pro. The
+  two Hub repos already carry the JIT layout (`b4480f87` and `38fc0aea`), and 0.8.0's loaders take
+  the JIT graphs on any iPhone. `voxcpm2-2b` also stays on its
   previous revision (`e03d15d1`).
 
 - **`ModelID.gliner2PII` is pinned.** Its `ios/` carried the iPhone 17 Pro's compiled files beside
@@ -576,9 +575,8 @@ question id is refused, and the calibrated models read at new probabilities (the
 
 ### Removed
 
-- **`openjev-27b`** — withdrawn from the catalog (its Hub repo is now private) pending the source
-  model's training-data provenance. It entered the catalog after 0.6.0 (under Added below), so no
-  tag carries it.
+- **`openjev-27b`** — withdrawn from the catalog. It entered the catalog after 0.6.0 (under Added
+  below), so no tag carries it.
 
 ### Changed
 
@@ -835,7 +833,7 @@ and Xcode 27 (27A266a); the `coreai-models` runtime pin stays 0.2.4-zoo.
   choice and yes/no rows, argmax 40/40, max |Δp| 0.0055 (`decide-cli parity`, which also reads
   the letter fixture form, `coreai-letter-fixtures/1`); 0.906 mean family balanced accuracy on
   SemIf's 144 English rows through the kit. Mac only (5.8 GB).
-- `decide-cli --bundle <dir>` — any command on an unpublished bundle directory; `parity` reads
+- `decide-cli --bundle <dir>` — any command on a local bundle directory; `parity` reads
   the slot fixture form (`coreai-slot-fixtures/1`) and renders JSON states itself.
 
 ### Changed

@@ -73,8 +73,8 @@ calendar access is off, no events this week, nothing pasted, no readable line, o
 
 2026-10-09, an M4 Max (Mac16,9), macOS 27.0 (26A428), a Release build on the GPU, the catalog's int8
 bundle at revision `ff60ccf`. Each run is a fresh launch: load, one warm-up decision, then the press.
-All four ran in one 87-second measurement window, opened after the GPU had sat at 5 % or less for 60 s.
-macOS's photo analysis (`mediaanalysisd`) used one to two CPU cores at the window's start and end.
+All four ran within one 87-second span, started after the GPU had sat at 5 % or less for 60 s.
+macOS's photo analysis (`mediaanalysisd`) used one to two CPU cores at the start and end of that span.
 
 | Run | Events | Total | Median per event | p90 | Load | Warm-up |
 |---|---|---|---|---|---|---|
@@ -84,7 +84,7 @@ macOS's photo analysis (`mediaanalysisd`) used one to two CPU cores at the windo
 | App, this Mac's own calendar | 7 | 4.59 s | 640 ms | 691 ms | 0.70 s | 0.65 s |
 
 Load is from the cache, with the compiled form already cached by earlier launches. Without the cache, a
-launch also downloads the bundle and compiles it; that was not timed in the window.
+launch also downloads the bundle and compiles it; that was not timed.
 
 In both app runs the 20 answers equal `week-cli`'s, event by event: 4 nothing to prepare, 3 documents,
 4 prepare, 3 leave early, 3 join online, 1 buy or bring, 2 confirm. 19 of the 20 are the kind the

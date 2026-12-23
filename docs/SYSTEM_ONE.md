@@ -504,7 +504,7 @@ same graphs:
 | One question on a 384 × 384 image (144 + 39 positions) | 38.3 ms | 57.67 ms |
 | One question on 9.6 s of audio (121 + 63 positions) | 24.94 ms | 27.02 ms |
 
-The Mac column is the Core AI Python runtime on the graphs compiled for the Mac's GPU inside a measurement window, the
+The Mac column is the Core AI Python runtime on the graphs compiled for the Mac's GPU, the
 iPhone column the zoo's Swift host in its gate app, the `.aimodel` specialized on the phone
 (`models/d1-omni-600m/gate-d1-omni-600m-timing-mac.json` and `gate-d1-omni-600m-iphone.json` in the zoo). The kit was
 not timed.

@@ -50,5 +50,4 @@ After copying, confirm on-device the layout is `…/main/query/<…>.aimodel` + 
 and `…/main/doc/<…>.aimodel` (if `devicectl` nested it as `query/query`, re-copy with
 `--destination "$DST"`). Relaunch the app — it indexes the 6 pages, then search.
 
-Alternatively, if the Hub repo is public and laid out as `query/` + `doc/`, omit the sideload and
-the app downloads on first launch.
+Alternatively, omit the sideload and the app downloads on first launch.

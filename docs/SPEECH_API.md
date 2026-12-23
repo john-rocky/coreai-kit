@@ -2,7 +2,7 @@
 > `Speech.framework` interface. It ships `SpeechDetector` — an endpointer, i.e. what this
 > document calls "the only genuinely new component" — and `SpeechTranscriber` presets for
 > streaming and word timestamps. `VoiceActivityDetector` was built here anyway and
-> duplicates `SpeechDetector` for the live case; see `docs/HANDOFF.md`. The parts that
+> duplicates `SpeechDetector` for the live case. The parts that
 > still stand: the `Utterance` shape, the partial/final rewrite contract, speaker
 > back-fill, and `say`. The iOS Parakeet/Kokoro precondition is dropped.
 
@@ -33,7 +33,7 @@ for try await u in CoreAI.transcribeStream(lectureURL) { … }
 for try await u in CoreAI.listen() { … }
 ```
 
-1 and 2 exist. 3 and 4 are the work.
+1 and 2 exist.
 
 `listen()` owns the things an engineer should not have to: microphone permission, the audio
 session, interruptions (a phone call arrives), and route changes (headphones unplugged). If the
@@ -51,8 +51,7 @@ public struct Utterance: Sendable, Hashable {
 ```
 
 `MeetingTurn` becomes a deprecated alias rather than a second type living beside it. Two shapes
-for the same idea is how the two halves drift — the pattern already cost this project a
-contributor's file and a set of catalog pins in one day.
+for the same idea is how the two halves drift.
 
 The batch API keeps returning `MeetingTranscript`; its `turns` are simply the finalized
 utterances.
@@ -103,8 +102,8 @@ for try await u in CoreAI.listen() where u.isFinal {
 }
 ```
 
-A voice interface with no server, no API key, and no per-minute cost. This is the example to
-lead with, because it is the one that is impossible any other way.
+A voice interface with no server, no API key, and no per-minute cost. It is the one that is
+impossible any other way.
 
 ---
 
@@ -127,17 +126,7 @@ utterance can change its speaker. The stream therefore re-emits it. A view keyed
 `Utterance.id` updates in place; one that blindly appends will duplicate. Document this at the
 call site, not in a footnote.
 
-## What has to be built
-
-Every model already exists. Only the plumbing is missing.
-
-| Piece | State | Notes |
-|---|---|---|
-| Ring buffer + `AsyncStream` over the mic | new | extends `MicRecorder`, which today only does start/stop |
-| **Voice-activity detection** | **new** | the only genuinely new component; small, no model, no dependency |
-| Speaker back-fill | new | `KitDiarizer` exists (Sortformer: 4 speakers, 80 ms; Nemotron-3-Diarization: 8 speakers, 10 ms); the re-emit logic does not |
-| `say` | thin | `KitSpeaker` exists; add playback |
-| `transcribeStream(file:)` | new | same pipeline as `listen()`, fed from a file instead of the mic |
+`KitDiarizer` exists (Sortformer: 4 speakers, 80 ms; Nemotron-3-Diarization: 8 speakers, 10 ms).
 
 ## The dependency that decides whether any of this is adoptable
 
@@ -151,11 +140,8 @@ Sortformer 451 MB ≈ **4.3 GB**. The light models are macOS-only: Parakeet 1.3 
 > has to supply. Kokoro is unchanged.
 
 With those two ported, the same stack is ≈ **2.1 GB**. Both models are already converted; only
-the iOS variant is missing. **Nothing else on the map moves adoption cost that far for that
-little work**, and a 4.3 GB first-use download is not something an engineer adds on a Tuesday
-afternoon without asking anyone — which is the adoption pattern this is aiming at.
-
-Treat the iOS ports as a precondition for the speech product, not as a follow-up.
+the iOS variant is missing. A 4.3 GB first-use download is not something an engineer adds on a Tuesday
+afternoon without asking anyone.
 
 ## Open questions
 

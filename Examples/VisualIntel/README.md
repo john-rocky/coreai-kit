@@ -83,8 +83,7 @@ The demo body is the **system Visual Intelligence UI**, with the app closed:
 - **iPad / Mac:** take a screenshot → **Search with Visual Intelligence**.
 
 Your RF-DETR detections and CLIP photo matches appear among the system's results; tap one and the
-`OpenIntent` launches the app to that detail. A 30-second recording script (camera + screenshot
-variants) is in `VIZ_INTEL_STATE.md`.
+`OpenIntent` launches the app to that detail.
 
 ## Notes / 27-beta caveats
 
@@ -94,5 +93,4 @@ variants) is in `VIZ_INTEL_STATE.md`.
 - App Intents metadata extraction must succeed for discovery (it is on by default for app
   targets). If the app does not appear in VI, confirm the build produced the metadata and that
   each entity has an `OpenIntent`.
-- Device build/run is the verification step (the model runs on the GPU/ANE); the gate analysis is
-  in `VIZ_INTEL_STATE.md` at the repo root.
+- Device build/run is the verification step (the model runs on the GPU/ANE).

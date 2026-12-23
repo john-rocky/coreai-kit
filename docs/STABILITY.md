@@ -60,4 +60,4 @@ implementation and measured tokens/sec, recorded in the
 - **Next-SDK model gate** — nightly end-to-end check (pinned download → GPU generate)
   under the *next* SDK generation's strict loader. Red here tracks the beta-toolchain
   migration (artifacts not yet re-exported for the new IR format) — apps built with
-  current SDKs are unaffected. Filed with Apple; see the workflow file for details.
+  current SDKs are unaffected. See the workflow file for details.

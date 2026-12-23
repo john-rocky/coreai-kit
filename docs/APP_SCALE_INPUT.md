@@ -2,7 +2,7 @@
 
 The speech design ([`SPEECH_API.md`](SPEECH_API.md)) came out of one observation: nothing is
 live. Asking the same question of the other domains gives the same answer in a different shape,
-and it is worth naming once because it decides most of the remaining work.
+and it is worth naming once.
 
 **Every op accepts the unit the model accepts. Every app holds a larger unit. The distance
 between the two is the job that was supposed to disappear.**
@@ -89,32 +89,3 @@ Again: no new API, a truer one.
 let markdown = try await CoreAI.read(documentAt: contractPDF)   // all pages, in order
 for try await page in CoreAI.readStream(documentAt: contractPDF) { … }  // long documents
 ```
-
-## What this means for the shape of the work
-
-Most of it is **not new API surface**. Three of the four rows are existing calls learning to
-accept the real unit — which is the better kind of change, because nothing has to be discovered
-or documented for an adopter to benefit.
-
-New verbs are needed only where the input is genuinely live and has no representation today:
-
-| New | Why |
-|---|---|
-| `CoreAI.listen()` | the microphone has no op |
-| `CoreAI.watch()` | the camera has a stream and no op |
-| `*Stream` variants | progress on inputs large enough that the wait is visible |
-
-And one requirement that is not an API at all: **normalised coordinates on `Detection`**, because
-the alternative hands a coordinate-system problem back to the person we told would not need one.
-
-## Ordering
-
-1. **Text at scale** — chunking for `summarize` / `translate` / `proofread` / `extract`. No new
-   API, no new models, no device work, and it fixes calls that fail today.
-2. **`watch()`** — the stream already exists; this is wiring plus the coordinate contract.
-3. **`listen()` + VAD** — the largest demand, but it needs a new component and the iOS ports to
-   be affordable (see [`SPEECH_API.md`](SPEECH_API.md)).
-4. **PDF** — smallest audience of the four, but the cheapest once page handling exists.
-
-Nothing here needs a new model. Every part of it is the distance between what the models take
-and what apps hold.

@@ -82,4 +82,4 @@ Two conditions matter for an app:
 
 Read the full terms before shipping:
 [LICENSE](https://huggingface.co/mistralai/Timestral-209M/blob/9874d252ab0aae16f7f7c999f98f98d6ad7d8365/LICENSE).
-Once listed, its catalog entry carries `license`, so an app can show it.
+Its catalog entry carries `license`, so an app can show it.
