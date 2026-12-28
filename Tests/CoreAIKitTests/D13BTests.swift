@@ -36,7 +36,8 @@ struct D13BTests {
         #expect(entry.variants["ios"]?.path == "gpu-pipelined/d1_3b_decode_int8mlp_pf64_s")
         #expect(entry.variants["macos"]?.sizeMB == 5598 && entry.variants["ios"]?.sizeMB == 3740)
         #expect(entry.assets == CatalogEntry.Assets(tower: "gpu-pipelined/d1_3b_vision_fp16w32_s"))
-        #expect(entry.engine == nil && entry.calibration == nil && entry.license == nil)
+        #expect(entry.engine == nil && entry.calibration == nil)
+        #expect(entry.license == "LicenseRef-LFM-Open-License-v1.0")
         #expect(entry.modelID(path: "gpu-pipelined/d1_3b_vision_fp16w32_s")
             == ModelID("mlboydaisuke/d1-3B-CoreAI", path: "gpu-pipelined/d1_3b_vision_fp16w32_s", revision: Self.pin))
     }
