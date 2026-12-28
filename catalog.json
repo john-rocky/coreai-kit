@@ -162,7 +162,8 @@
           "sizeMB": 1702
         }
       },
-      "engine": "pipelined"
+      "engine": "pipelined",
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "lfm2.5-2.6b",
@@ -177,7 +178,8 @@
         }
       },
       "thinking": true,
-      "engine": "pipelined"
+      "engine": "pipelined",
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "lfm3-1.7b",
@@ -200,7 +202,8 @@
         }
       },
       "thinking": true,
-      "engine": "pipelined"
+      "engine": "pipelined",
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "granite-4.0-h-1b",
@@ -521,7 +524,8 @@
           "sizeMB": 6458
         }
       },
-      "format": "markerScores"
+      "format": "markerScores",
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "d1-3b",
@@ -542,7 +546,8 @@
       "format": "optionRows",
       "assets": {
         "tower": "gpu-pipelined/d1_3b_vision_fp16w32_s"
-      }
+      },
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "nanbeige4.1-3b",
@@ -681,7 +686,8 @@
           "sizeMB": 9448
         }
       },
-      "engine": "pipelined"
+      "engine": "pipelined",
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "gemma-4-12b",
@@ -856,7 +862,8 @@
           "path": "ios-h18p/lfm2_5_vl_450m_decode_int8lin",
           "sizeMB": 690
         }
-      }
+      },
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "lfm2.5-vl-3b",
@@ -873,7 +880,8 @@
           "path": "ios-h18p/lfm2_5_vl_3b_decode_int4lin",
           "sizeMB": 3056
         }
-      }
+      },
+      "license": "LicenseRef-LFM-Open-License-v1.0"
     },
     {
       "id": "north-micro-vision",
@@ -967,7 +975,8 @@
           "path": "macos",
           "sizeMB": 1060
         }
-      }
+      },
+      "license": "LicenseRef-Stability-AI-Community"
     },
     {
       "id": "qwen2.5-omni-3b-audio",
@@ -980,7 +989,8 @@
           "path": "gpu-pipelined",
           "sizeMB": 5485
         }
-      }
+      },
+      "license": "LicenseRef-Qwen-Research"
     },
     {
       "id": "vjepa2-vitl-ssv2",

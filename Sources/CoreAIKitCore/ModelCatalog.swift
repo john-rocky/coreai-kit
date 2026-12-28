@@ -490,7 +490,8 @@ public struct ModelCatalog: Sendable, Codable {
                         path: "gpu-pipelined/lfm2_5_1_2b_instruct_decode_int8hu_block32_sym",
                         sizeMB: 1702),
                 ],
-                engine: "pipelined"),
+                engine: "pipelined",
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             // macOS only on purpose: int8hu is 3.7 GB and even int4lin is 2.2 GB, right at the
             // iOS wall, and no device measurement has been taken. Add "ios" when one has.
             CatalogEntry(
@@ -501,7 +502,8 @@ public struct ModelCatalog: Sendable, Codable {
                         path: "gpu-pipelined/lfm2_5_2_6b_decode_int8hu_block32_sym",
                         sizeMB: 3655),
                 ],
-                thinking: true, engine: "pipelined"),
+                thinking: true, engine: "pipelined",
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             // Thinking is on by default (the template's prompt ends `<think>`,
             // `Configuration.enableThinking = false` closes it); tool calls take LFM3ToolDialect.
             // The iPhone variant is the static Neural Engine form, compiled per iPhone generation
@@ -519,7 +521,8 @@ public struct ModelCatalog: Sendable, Codable {
                     "ios": .init(
                         path: "ios", sizeMB: 2164, engine: "static-shape", architectures: ["h19p"]),
                 ],
-                thinking: true, engine: "pipelined"),
+                thinking: true, engine: "pipelined",
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             CatalogEntry(
                 id: "granite-4.0-h-1b", name: "Granite 4.0-H 1B",
                 repo: "mlboydaisuke/granite-4.0-h-CoreAI", kind: .chat,
@@ -731,7 +734,8 @@ public struct ModelCatalog: Sendable, Codable {
                     "macos": .init(path: "macos", sizeMB: 6458),
                     "ios": .init(path: "ios", sizeMB: 6458),
                 ],
-                format: "markerScores"),
+                format: "markerScores",
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             // ── d1-3B (Liquid AI, LFM Open License v1.0: LFM2.5-VL-3B post-trained as a decision model, a SigLIP2 vision
             //    tower and the LFM2 hybrid decoder): typed decisions about a text, a JSON value or pictures. One row per
             //    question in the provider's chat form; the decoder (no vocabulary head, 64 tokens a call) returns the
@@ -751,6 +755,7 @@ public struct ModelCatalog: Sendable, Codable {
                     "ios": .init(path: "gpu-pipelined/d1_3b_decode_int8mlp_pf64_s", sizeMB: 3740),
                 ],
                 format: "optionRows",
+                license: "LicenseRef-LFM-Open-License-v1.0",
                 assets: .init(tower: "gpu-pipelined/d1_3b_vision_fp16w32_s")),
             CatalogEntry(
                 id: "nanbeige4.1-3b", name: "Nanbeige4.1 3B",
@@ -820,7 +825,8 @@ public struct ModelCatalog: Sendable, Codable {
                 repo: "mlboydaisuke/LFM2.5-8B-A1B-CoreAI", kind: .chat,
                 variants: ["macos": .init(
                     path: "gpu-pipelined/lfm2_5_8b_a1b_decode_sym8_gather", sizeMB: 9448)],
-                engine: "pipelined"),
+                engine: "pipelined",
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             CatalogEntry(
                 id: "gemma-4-12b", name: "Gemma 4 12B",
                 repo: "mlboydaisuke/Gemma-4-12B-CoreAI", kind: .chat,
@@ -938,7 +944,8 @@ public struct ModelCatalog: Sendable, Codable {
                         path: "gpu-pipelined/lfm2_5_vl_450m_decode_int8lin", sizeMB: 690),
                     "ios": .init(
                         path: "ios-h18p/lfm2_5_vl_450m_decode_int8lin", sizeMB: 690),
-                ]),
+                ],
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             // LFM2.5-VL-3B: the detail tier of the same family, on both platforms but at
             // different precision — iOS takes int4 because the int8 AOT bundle (3.13 GiB)
             // does not load there and int4 (2.03 GiB) does, at no measured quality cost.
@@ -951,7 +958,8 @@ public struct ModelCatalog: Sendable, Codable {
                         path: "gpu-pipelined/lfm2_5_vl_3b_decode_int8lin", sizeMB: 4231),
                     "ios": .init(
                         path: "ios-h18p/lfm2_5_vl_3b_decode_int4lin", sizeMB: 3056),
-                ]),
+                ],
+                license: "LicenseRef-LFM-Open-License-v1.0"),
             // North-Micro-Vision (Cohere, Apache-2.0): 11 languages, int8 on both platforms
             // (int4 craters on this model), device-gated at 24/24 tokens vs fp32.
             CatalogEntry(
@@ -1011,13 +1019,15 @@ public struct ModelCatalog: Sendable, Codable {
             CatalogEntry(
                 id: "stable-audio-open-small", name: "Stable Audio Open Small",
                 repo: "mlboydaisuke/Stable-Audio-Open-Small-CoreAI", kind: .music,
-                variants: ["macos": .init(path: "macos", sizeMB: 1060)]),
+                variants: ["macos": .init(path: "macos", sizeMB: 1060)],
+                license: "LicenseRef-Stability-AI-Community"),
             // ── Audio understanding: clip + question → answer (thinker decoder + audio
             //    encoder pair; KitAudioModel resolves both via AudioModelID.byCatalogID). ──
             CatalogEntry(
                 id: "qwen2.5-omni-3b-audio", name: "Qwen2.5-Omni 3B Audio",
                 repo: "mlboydaisuke/Qwen2.5-Omni-3B-Audio-CoreAI", kind: .audio,
-                variants: ["macos": .init(path: "gpu-pipelined", sizeMB: 5485)]),
+                variants: ["macos": .init(path: "gpu-pipelined", sizeMB: 5485)],
+                license: "LicenseRef-Qwen-Research"),
             // ── Video understanding: 16-frame clip → action class (ActionRecognizer).
             //    The platform dir holds the graph (JIT .aimodel / AOT .aimodelc) + labels. ──
             CatalogEntry(
